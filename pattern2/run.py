@@ -27,12 +27,12 @@ NLM_STEP_X = 2         # search stride along x (speed)
 # clean image in a simulation that matches the measured noise: sigma 0.4, x-autocorr 0.75/0.37/0.16).
 OUT_H, OUT_PATCH, OUT_GUIDE, OUT_POST = 0.17, (3, 8), (1.5, 4.0), (1.2, 3.0)
 DET_H, DET_PATCH, DET_GUIDE = 0.15, (2, 6), (1.0, 3.0)
-SHAPE_H, SHAPE_PATCH, SHAPE_GUIDE, SHAPE_POST = 0.12, (2, 4), (1.0, 3.0), (2.0, 3.0)
-GUIDED_R, GUIDED_EPS = (8, 24), 9e-4  # edge-preserving flattening of low-texture areas (SSIM)
-KEEP_RADIUS = 12.0     # around each detection the output uses the SHAPE image (best defect-crop SSIM)
+SHAPE_H, SHAPE_PATCH, SHAPE_GUIDE, SHAPE_POST = 0.12, (2, 4), (0.5, 1.5), (0.7, 1.5)
+GUIDED_R, GUIDED_EPS = (4, 18), 1.2e-2  # edge-preserving flattening of low-texture areas (SSIM)
+KEEP_RADIUS = 10.0     # around each detection the output uses the SHAPE image (best defect-crop SSIM)
 MEDIAN_W = 41          # horizontal median window for the defect-free model
 DET_SMOOTH = (2.5, 4.0)  # smoothing of the dark residual (suppresses noise blobs)
-DET_Z = 6.0            # robust z threshold on the smoothed dark residual (blob extent)
+DET_Z = 5.0            # robust z threshold on the smoothed dark residual (blob extent)
 DET_DEPTH = 0.12       # min smoothed darkness (grey levels) for a defect
 DET_MIN_AREA = 12      # px
 DET_MAX_SIZE = 32      # px: larger blobs are pattern (U-turns, pads), not defects
