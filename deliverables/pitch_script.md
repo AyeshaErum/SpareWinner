@@ -1,57 +1,53 @@
-# Demo video script (about 2 minutes)
+# Demo pitch: One scan is all we need
 
-Read one block per slide; the same lines are in each slide's speaker notes. Total about 116 seconds at a relaxed pace.
+About 1,170 words, roughly 7 to 8 minutes spoken. A 2-minute version is in `pitch_script_2min.md`.
 
-## Slide 1 · One scan is all we need  (~10 s)
+---
 
-What if one electron scan were enough? Every scan damages a fragile film, so we rebuild the film and find its defects from just one.
+**Slide 1: One scan is all we need**
 
-## Slide 2 · SPARE: see the defect, spare the film  (~10 s)
+Every time an electron microscope looks at a sample, it hurts it a little. Each scan adds dose, and on a fragile film that can change the very thing you're trying to measure. So here's the question we asked: what if one scan were enough? Not eight, not four, just one. We're team sparewinner, and that's what we built: a way to rebuild a patterned film and find its defects from a single SEM scan.
 
-The challenge: pick your scans, return a clean image and the defect locations, and get scored on all of it. Every extra scan costs points.
+**Slide 2: SPARE: see the defect, spare the film**
 
-## Slide 3 · What we're up against  (~10 s)
+Here's how the challenge works. The microscope scans a patterned film, and we decide which scans to use, up to eight per field, at 500 volts or 1 kilovolt. Our code then has to return two things: a clean image of the film, and the location of every defect on it. The judges score both, and they also count how many scans we used and how much beam we spent. So every extra scan costs us points, and a missed defect costs us even more. On the left you can see what that means: one noisy scan, and the clean film with its defect that we recover from it.
 
-And the scans are rough. Pattern 2 is close to static, and more than a quarter of its pixels are stuck at black or white.
+**Slide 3: What we're up against**
 
-## Slide 4 · How a run is scored  (~11 s)
+And the scans are not friendly. Pattern 1, on the left, is noisy but you can still see the lines. Pattern 2 is a different story. The noise is almost half the brightness range, it's streaky along the scan direction, and look at this histogram: fifteen percent of the pixels are stuck at pure black and thirteen percent at pure white. The detector simply clipped them. Even if you average two of these scans, it still looks like static. And hidden somewhere in that static are small dark defects, like this break in a line.
 
-Scoring is the key. With the same code, one 500 volt scan scored 93, and a second scan cost us 14 points. So we aimed for a single scan.
+**Slide 4: How a run is scored**
 
-## Slide 5 · Our pipeline in three steps  (~8 s)
+Before we built anything, we wanted to understand the scoring, because it shapes every decision. You're rewarded for how close your image is to a hidden clean reference, for hitting the defects within a few pixels, for using fewer scans, and for a lower beam cost. And those last two matter a lot. With exactly the same code, one 500 volt scan scored 93.44, and one 1 kilovolt scan scored 86.82, just because the beam was stronger. In Pattern 2, adding a second scan cost us about fourteen points. So we set ourselves a clear goal: one scan per field, and make the most of it.
 
-Our pipeline has three steps: denoise, find what breaks the pattern, then undo the clipping. Let's start with Pattern 1.
+**Slide 5: Our pipeline in three steps**
 
-## Slide 6 · Pattern 1: learn the lines, keep the rest  (~12 s)
+To do that, our method works in three steps. First, we denoise the scan. Second, we look for whatever breaks the pattern, because that's where the defects are. And third, we undo the clipping, so that dark areas become properly dark and bright areas properly bright, like the real film. Everything runs on a CPU, uses only numpy, and nothing in it is tied to the public field. Let me show you how each step works, starting with Pattern 1.
 
-Pattern 1 is a regular grating, so its lines are just a few peaks in the spectrum. Keep the peaks, keep the leftover near the defect, and one scan reaches 0.99 SSIM.
+**Slide 6: Pattern 1: learn the lines, keep the rest**
 
-## Slide 7 · Pattern 2: average along the lines  (~11 s)
+Pattern 1 is a regular grating: the same lines, repeating every eight pixels. And here's the nice thing about something that repeats. If you look at it in the frequency domain, all of that structure collapses into just a few sharp peaks. The noise, on the other hand, is spread out everywhere. So we keep the peaks, and that gives us the lines, estimated from every pixel in the image at once. That's why one scan is enough. Whatever is left after removing the lines is noise plus the defect. We clean it, and we keep it only where something unusual is happening. The result reaches 0.99 SSIM against the ten scans we never used, and it finds the defect in exactly the same spot every time.
 
-Pattern 2's lines run along the scan, so each pixel averages look-alike patches along its line. Then we undo the clipping and flatten empty areas but keep the edges.
+**Slide 7: Pattern 2: average along the lines**
 
-## Slide 8 · Finding defects: what breaks the line  (~11 s)
+Pattern 2 isn't a perfect grating, so that trick doesn't work directly. But its lines still run horizontally, along the scan. So for every pixel, we look up to sixty-four pixels along its own line for patches that look like it, and we average them, giving more weight to the ones that look more alike. That's called non-local means. We keep the search narrow across the lines, so we never mix one line with its neighbour. Then we undo the clipping. Because so many pixels were stuck at black or white, a plain average squeezes the contrast. We measure how much clipping there is in the scan itself and reverse it. Finally, a light blur removes the streaks the scanner leaves behind, and a guided filter flattens the empty areas while keeping every edge sharp.
 
-For defects, a running median along each row is the clean film. Anything small and dark that breaks it is a defect. From one scan we find all four.
+**Slide 8: Finding defects: what breaks the line**
 
-## Slide 9 · Results  (~11 s)
+Now, how do we find the defects? The idea is simple: lines don't break. If you walk along a row, the film should look the same. So we take a running median along each row, and that becomes our model of the perfect, defect-free film. Anything that's small, dark and breaks that model is a defect. What you see here is how much darker each spot is than the line it sits on. Four spots stand out clearly, and these are the four defects we report. From one single scan we find all four. And when we tested it on thirteen random sets of three scans, it found every defect with zero false alarms.
 
-We changed one thing per run. One scan instead of two gained 14 points, and undoing the clipping 2.3. Final: 93.44 and 80.53, each from a single scan.
+**Slide 9: Results**
 
-## Slide 10 · What we learned  (~13 s)
+So how did that play out? This chart is our Pattern 2 journey, and we changed only one thing per run so we'd know exactly what each idea was worth. We started at 61 with two scans. Our controlled runs told us denoising was worth about eleven points and the defects about ten. Then we dropped to a single scan, and the score jumped by fourteen points. Undoing the clipping added another 2.3, and that told us something important: the hidden reference is the clean film, not an average of noisy scans. The finer touches added the rest. A last round of tuning added one more point. We finished at 81.60 for Pattern 2 and 93.44 for Pattern 1, both from a single scan. And for context, even a perfect image from one 1 kilovolt scan would only score about 86.8, so most of what's left is detail that one scan this noisy simply cannot carry.
 
-What we learned: one scan beats two, the reference is the clean film, and small controlled tests beat guessing. We didn't train on the public scans, because that would use frames we never declared.
+**Slide 10: What we learned**
 
-## Slide 11 · Code and how to run it  (~5 s)
+What did we take away from this? First, one scan beats two. The second scan made our image a bit cleaner, but it cost far more points than it won back. Second, getting the brightness right mattered more than smoothing harder. Third, changing one thing at a time is what actually told us where the points were. And finally, an honest limit. We had seventeen public scans of Pattern 2, and we could have trained a model on all of them. But if the scored field is that same field, the model would quietly carry information from scans we never declared. That's not a one-scan method anymore, so we didn't do it. Every scan we use, we declare.
 
-It's all on GitHub: one run.py per pattern, numpy only, on a CPU.
+**Slide 11: Code and how to run it**
 
-## Slide 12 · Thanks!  (~4 s)
+Everything is on GitHub. Each pattern has a single run.py, it only needs numpy, it runs on an ordinary CPU in under a minute per field, and one command reproduces our results.
 
-One scan, a clean film, every defect found. Thank you!
+**Slide 12: Thanks!**
 
-## Recording tips
-
-- Record in Slide Show mode at 1920×1080 so text and images stay sharp.
-- Hold slides 7, 8 and 9 a beat longer so viewers can read the images and the chart.
-- PowerPoint: Record → Export → Create a Video → Full HD (1080p).
+So that's our story: one scan, a clean film, and every defect found, with as little damage to the sample as we could manage. Thank you for listening, and we're happy to take any questions.

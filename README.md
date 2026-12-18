@@ -7,7 +7,7 @@ We rebuild a patterned film and find its defects from a **single SEM scan per fi
 | Pattern | Code | Scans declared | Best score |
 | --- | --- | --- | ---: |
 | 1 | [`run.py`](run.py) | 500 V: `1` | **93.44** (submission #27) |
-| 2 | [`pattern2/run.py`](pattern2/run.py) | 1 kV: `1` | **80.53** (J-v5) |
+| 2 | [`pattern2/run.py`](pattern2/run.py) | 1 kV: `1` | **81.60** (BU) |
 
 Deliverables: [project description (PDF)](deliverables/SPARE_Project_Description.pdf) · [slides](deliverables/SPARE_Deck.pptx) · [demo script](deliverables/pitch_script.md)
 

@@ -25,11 +25,11 @@ NLM_STEP_X = 2         # search stride along x (speed)
 # Strength h is for one frame and scales by 1/sqrt(frames).
 # Post-blur removes the streaky residue of the x-correlated noise (tuned for SSIM against the exact
 # clean image in a simulation that matches the measured noise: sigma 0.4, x-autocorr 0.75/0.37/0.16).
-OUT_H, OUT_PATCH, OUT_GUIDE, OUT_POST = 0.19, (3, 8), (1.5, 4.0), (1.2, 3.0)
+OUT_H, OUT_PATCH, OUT_GUIDE, OUT_POST = 0.22, (3, 8), (1.5, 4.0), (0.7, 2.0)
 DET_H, DET_PATCH, DET_GUIDE = 0.15, (2, 6), (1.0, 3.0)
 SHAPE_H, SHAPE_PATCH, SHAPE_GUIDE, SHAPE_POST = 0.12, (2, 4), (0.5, 1.5), (0.7, 1.5)
 GUIDED_R, GUIDED_EPS = (4, 18), 1.2e-2  # edge-preserving flattening of low-texture areas (SSIM)
-KEEP_RADIUS = 10.0     # around each detection the output uses the SHAPE image (best defect-crop SSIM)
+KEEP_RADIUS = 11.0     # around each detection the output uses the SHAPE image (best defect-crop SSIM)
 MEDIAN_W = 41          # horizontal median window for the defect-free model
 DET_SMOOTH = (2.5, 4.0)  # smoothing of the dark residual (suppresses noise blobs)
 DET_Z = 5.0            # robust z threshold on the smoothed dark residual (blob extent)
